@@ -55,7 +55,7 @@ final class TalkPageView: SetupView {
     }()
     
     lazy var toolbar: UIToolbar = {
-        let tb = UIToolbar(frame: CGRect(origin: .zero, size: CGSize(width: bounds.width, height: 44)))
+        let tb = UIToolbar(frame: .zero)
         tb.translatesAutoresizingMaskIntoConstraints = false
         return tb
     }()

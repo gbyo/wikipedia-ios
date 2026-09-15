@@ -16,53 +16,58 @@ public struct WMFGamesSplashScreenView: View {
             Color(uiColor: WMFColor.blue600)
                 .ignoresSafeArea()
 
-            ScrollView {
-                VStack(spacing: 0) {
-                    Spacer(minLength: 48)
+            // The content is stretched to (nearly) fill whatever space this view is actually
+            // given, so the spacers push the buttons towards the bottom. `minHeight` keeps it
+            // scrollable when large Dynamic Type makes the content taller than the container.
+            GeometryReader { geometry in
+                ScrollView {
+                    VStack(spacing: 0) {
+                        Spacer(minLength: 48)
 
-                    VStack {
-                        Image(uiImage: viewModel.icon ?? UIImage())
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: 44, height: 44)
-                            .foregroundColor(Color(uiColor: WMFColor.white))
-                            .padding(.bottom, 24)
+                        VStack {
+                            Image(uiImage: viewModel.icon ?? UIImage())
+                                .resizable()
+                                .scaledToFit()
+                                .frame(width: 44, height: 44)
+                                .foregroundColor(Color(uiColor: WMFColor.white))
+                                .padding(.bottom, 24)
 
-                        Text(viewModel.title)
-                            .font(Font(WMFFont.for(.georgiaTitle1)))
-                            .foregroundColor(.white)
-                            .multilineTextAlignment(.center)
-                            .padding(.bottom, 8)
+                            Text(viewModel.title)
+                                .font(Font(WMFFont.for(.georgiaTitle1)))
+                                .foregroundColor(.white)
+                                .multilineTextAlignment(.center)
+                                .padding(.bottom, 8)
 
-                        Text(viewModel.subtitle)
-                            .font(Font(WMFFont.for(.body)))
-                            .foregroundColor(Color(uiColor: WMFColor.white))
-                            .multilineTextAlignment(.center)
-                            .padding(.horizontal, 32)
+                            Text(viewModel.subtitle)
+                                .font(Font(WMFFont.for(.body)))
+                                .foregroundColor(Color(uiColor: WMFColor.white))
+                                .multilineTextAlignment(.center)
+                                .padding(.horizontal, 32)
+                        }
+                        .padding(.bottom, 48)
+
+                        WMFLargeButton(
+                            style: .neutral,
+                            title: viewModel.playButtonTitle,
+                            forceBackgroundColor: WMFColor.white,
+                            forceForegroundColor: WMFColor.blue600,
+                            action: { viewModel.didTapPlay?() }
+                        )
+                        .padding(.horizontal, 32)
+
+                        Spacer(minLength: 24)
+
+                        WMFLargeButton(
+                            style: .quiet,
+                            title: viewModel.aboutButtonTitle,
+                            forceForegroundColor: WMFColor.white,
+                            action: { viewModel.didTapAbout?() }
+                        )
+                        .padding(.horizontal, 32)
+                        .padding(.bottom, 24)
                     }
-                    .padding(.bottom, 48)
-
-                    WMFLargeButton(
-                        style: .neutral,
-                        title: viewModel.playButtonTitle,
-                        forceBackgroundColor: WMFColor.white,
-                        forceForegroundColor: WMFColor.blue600,
-                        action: { viewModel.didTapPlay?() }
-                    )
-                    .padding(.horizontal, 32)
-
-                    Spacer(minLength: 24)
-
-                    WMFLargeButton(
-                        style: .quiet,
-                        title: viewModel.aboutButtonTitle,
-                        forceForegroundColor: WMFColor.white,
-                        action: { viewModel.didTapAbout?() }
-                    )
-                    .padding(.horizontal, 32)
-                    .padding(.bottom, 24)
+                    .frame(minHeight: max(geometry.size.height - 100, 0))
                 }
-                .frame(minHeight: UIScreen.main.bounds.height - 100)
             }
         }
     }

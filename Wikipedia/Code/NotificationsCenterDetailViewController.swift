@@ -28,7 +28,7 @@ final class NotificationsCenterDetailViewController: ThemeableViewController, WM
     }
 
     override func loadView() {
-        let detailView = NotificationsCenterDetailView(frame: UIScreen.main.bounds)
+        let detailView = NotificationsCenterDetailView(frame: .zero)
         view = detailView
 
         detailView.tableView.dataSource = self

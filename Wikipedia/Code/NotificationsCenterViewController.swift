@@ -99,7 +99,7 @@ final class NotificationsCenterViewController: ThemeableViewController, WMFNavig
     }
 
     override func loadView() {
-        let notificationsCenterView = NotificationsCenterView(frame: UIScreen.main.bounds)
+        let notificationsCenterView = NotificationsCenterView(frame: .zero)
         notificationsCenterView.addSubheaderTapGestureRecognizer(target: self, action: #selector(tappedEmptyStateSubheader))
         view = notificationsCenterView
     }
