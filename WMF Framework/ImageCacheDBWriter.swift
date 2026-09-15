@@ -95,6 +95,9 @@ final class ImageCacheDBWriter: CacheDBWriting {
             
         sortableVariantItems.sortAsImageItemKeyAndVariants()
         
+        // Intentionally a device-wide scale, not a view's or scene's. This picks which image
+        // variant gets *persisted*, and the cached bytes are shared by every scene and every
+        // display the app is shown on, so the decision cannot belong to any one of them.
         switch (UIScreen.main.scale, sortableVariantItems.count) {
         case (1.0, _), (_, 1):
             guard let firstVariant = sortableVariantItems.first?.variant else {

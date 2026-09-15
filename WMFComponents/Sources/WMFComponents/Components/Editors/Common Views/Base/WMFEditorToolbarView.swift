@@ -24,10 +24,11 @@ class WMFEditorToolbarView: WMFComponentView {
     private func setupFromNib() {
         accessibilityElements = buttons
         
-        let width = (1.0 / UIScreen.main.scale) * 2
+        let displayScale = max(traitCollection.displayScale, 1)
+        let width = (1.0 / displayScale) * 2
         for separatorImageView in self.separatorImageViews {
             
-            let image = UIImage.roundedRectImage(with: .black, cornerRadius: 0, width: width, height: 32)
+            let image = UIImage.roundedRectImage(with: .black, cornerRadius: 0, width: width, height: 32, displayScale: displayScale)
             separatorImageView.image = image?.withRenderingMode(.alwaysTemplate)
         }
         

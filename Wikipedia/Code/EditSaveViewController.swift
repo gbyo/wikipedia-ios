@@ -192,7 +192,7 @@ class EditSaveViewController: WMFScrollViewController, Themeable, UITextFieldDel
         mode = .preview
 
         for dividerHeightContraint in dividerHeightConstraits {
-            dividerHeightContraint.constant = 1.0 / UIScreen.main.scale
+            dividerHeightContraint.constant = 1.0 / max(traitCollection.displayScale, 1)
         }
 
         let isPermanent = dataStore?.authenticationManager.authStateIsPermanent ?? false

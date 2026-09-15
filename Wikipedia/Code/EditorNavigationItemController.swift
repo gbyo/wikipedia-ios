@@ -92,8 +92,9 @@ class EditorNavigationItemController: NSObject, Themeable {
     }()
 
     private lazy var separatorButton: UIBarButtonItem = {
-        let width = (1.0 / UIScreen.main.scale) * 2
-        let image = UIImage.roundedRectImage(with: .black, cornerRadius: 0, width: width, height: 32)?.withRenderingMode(.alwaysTemplate)
+        let displayScale = max(navigationBar?.traitCollection.displayScale ?? 0, 1)
+        let width = (1.0 / displayScale) * 2
+        let image = UIImage.roundedRectImage(with: .black, cornerRadius: 0, width: width, height: 32, displayScale: displayScale)?.withRenderingMode(.alwaysTemplate)
         let button = UIBarButtonItem(customView: UIImageView(image: image))
         button.isEnabled = false
         button.isAccessibilityElement = false
@@ -218,11 +219,14 @@ class EditorNavigationItemController: NSObject, Themeable {
     
     private func shouldCollapseToOverflow(proposedItems: [UIBarButtonItem], traitCollection: UITraitCollection) -> Bool {
         
-        let availableWidth = navigationBar?.bounds.width ?? UIScreen.main.bounds.width
+        let availableWidth = navigationBar?.bounds.width ?? 0
         
         if #available(iOS 26.0, *) {
             switch traitCollection.preferredContentSizeCategory {
             case .large, .medium, .small, .extraSmall:
+                guard availableWidth > 0 else {
+                    return traitCollection.horizontalSizeClass == .compact && proposedItems.count > 4
+                }
                 return availableWidth <= 400 && proposedItems.count > 4
             default:
                 return traitCollection.horizontalSizeClass == .compact

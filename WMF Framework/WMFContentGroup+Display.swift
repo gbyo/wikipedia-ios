@@ -28,7 +28,10 @@ extension WMFContentGroup {
                 return [fallback(imageInfo, traitCollection)]
             }
             
-            let scaledViewSize = CGSize(width: UIScreen.main.scale * viewSize.width, height: UIScreen.main.scale * viewSize.height)
+            // `displayScale` is 0 in an unspecified trait collection; fall back to 2x rather
+            // than 1x so a request never comes back blurry on a 2x/3x display.
+            let displayScale = traitCollection.displayScale > 0 ? traitCollection.displayScale : 2
+            let scaledViewSize = CGSize(width: displayScale * viewSize.width, height: displayScale * viewSize.height)
             let imageURL = imageInfo.getImageURL(forWidth: Double(scaledViewSize.width), height: Double(scaledViewSize.height)) ??
                 fallback(imageInfo, traitCollection)
             return [imageURL]

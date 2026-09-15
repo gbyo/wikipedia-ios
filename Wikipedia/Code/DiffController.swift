@@ -54,7 +54,9 @@ class DiffController {
         globalUserInfoFetcher.fetchEditCount(guiUser: guiUser, siteURL: siteURL, completion: completion)
     }
     
-    func fetchLeadImageURL(siteURL: URL, articleTitle: String, completion: @escaping (Result<URL, Error>) -> Void) {
+    /// - Parameter displayScale: scale of the display the thumbnail will be shown on, passed in
+    ///   by the caller so the request is sized for that scene rather than for the main screen.
+    func fetchLeadImageURL(siteURL: URL, articleTitle: String, displayScale: CGFloat, completion: @escaping (Result<URL, Error>) -> Void) {
         guard let languageCode = siteURL.wmf_languageCode else {
             completion(.failure(DiffError.leadImageUnableToPullLanguageCode))
             return
@@ -81,7 +83,8 @@ class DiffController {
                 }
                 
                 let imageSideLength = 80
-                guard let leadImageURL = article?.imageURL(forWidth: imageSideLength * Int(UIScreen.main.scale)) else {
+                let scale = max(Int(displayScale.rounded()), 1)
+                guard let leadImageURL = article?.imageURL(forWidth: imageSideLength * scale) else {
                     completion(.failure(DiffError.leadImageMissing))
                     return
                 }
