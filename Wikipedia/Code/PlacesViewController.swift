@@ -200,11 +200,11 @@ class PlacesViewController: ArticleLocationCollectionViewController, UISearchBar
         registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { [weak self] (viewController: Self, previousTraitCollection: UITraitCollection) in
             guard let self else { return }
 
+            // Any scene can change horizontal size class now, not just iPad ones, so the
+            // navigation bar is rebuilt whenever this one does.
             if #available(iOS 18, *) {
-                if UIDevice.current.userInterfaceIdiom == .pad {
-                    if previousTraitCollection.horizontalSizeClass != traitCollection.horizontalSizeClass {
-                        configureNavigationBar()
-                    }
+                if previousTraitCollection.horizontalSizeClass != traitCollection.horizontalSizeClass {
+                    configureNavigationBar()
                 }
             }
         }

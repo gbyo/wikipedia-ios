@@ -328,7 +328,7 @@ class TalkPageTopicComposeViewController: ThemeableViewController, WMFNavigation
             titleTextField.topAnchor.constraint(equalTo: inputContainerView.topAnchor, constant: 16),
             titleTextField.bottomAnchor.constraint(equalTo: divView.topAnchor, constant: -8),
 
-            divView.heightAnchor.constraint(equalToConstant: (1 / UIScreen.main.scale)),
+            divView.heightAnchor.constraint(equalToConstant: (1 / max(traitCollection.displayScale, 1))),
             divView.leadingAnchor.constraint(equalTo: inputContainerView.leadingAnchor, constant: 16),
             divView.trailingAnchor.constraint(equalTo: inputContainerView.trailingAnchor),
             divView.bottomAnchor.constraint(equalTo: bodyTextView.topAnchor, constant: -16),

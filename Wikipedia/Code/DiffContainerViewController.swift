@@ -688,7 +688,7 @@ private extension DiffContainerViewController {
             return
         }
 
-        diffController.fetchLeadImageURL(siteURL: siteURL, articleTitle: articleTitle) { [weak self] result in
+        diffController.fetchLeadImageURL(siteURL: siteURL, articleTitle: articleTitle, displayScale: traitCollection.displayScale) { [weak self] result in
 
             guard let self else {
                 return

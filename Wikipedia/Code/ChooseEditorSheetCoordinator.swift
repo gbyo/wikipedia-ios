@@ -64,10 +64,12 @@ final class ChooseEditorSheetCoordinator: NSObject, Coordinator {
         let sizingController = UIHostingController(rootView: view.mainContent)
 
         let traitCollection = navigationController.traitCollection
-        let isPadRegularWidth = navigationController.traitCollection.userInterfaceIdiom == .pad && traitCollection.horizontalSizeClass == .regular
+        // A form sheet needs a regular-width canvas, which an iPhone app can also be given when
+        // it is mirrored, resized on iPad, or on a Duo inner display.
+        let isRegularWidth = traitCollection.horizontalSizeClass == .regular
 
         let fullWidth = navigationController.view.bounds.width
-        let sheetWidth: CGFloat = fullWidth * (isPadRegularWidth ? 0.6 : 1)
+        let sheetWidth: CGFloat = fullWidth * (isRegularWidth ? 0.6 : 1)
         let contentHeight = sizingController.sizeThatFits(in: CGSize(width: sheetWidth, height: .greatestFiniteMagnitude)).height
 
         let viewController = WMFChooseEditorViewController(viewModel: viewModel)
@@ -76,7 +78,7 @@ final class ChooseEditorSheetCoordinator: NSObject, Coordinator {
             modalPresentationStyle: .formSheet
         )
 
-        if isPadRegularWidth {
+        if isRegularWidth {
             let maximumHeight = navigationController.view.bounds.height * 0.8
             sheetNavigationController.preferredContentSize = CGSize(width: sheetWidth, height: min(contentHeight, maximumHeight))
         } else if let sheet = sheetNavigationController.sheetPresentationController {

@@ -4,6 +4,10 @@ import SwiftUI
 @MainActor
 final public class WMFReadingListToastPresenter {
 
+    /// Widest a toast gets before it stops growing and centres instead. Keyed off available
+    /// width rather than the device family so wide iPhone scenes cap out too.
+    private static let maximumToastWidth: CGFloat = 400
+
     // MARK: - Properties
 
     private weak var presenter: UIViewController?
@@ -142,8 +146,12 @@ final public class WMFReadingListToastPresenter {
 
     // MARK: - Toast Window
 
-    private func makeToastWindow() -> ToastPassthroughWindow? {
-        guard let scene = UIApplication.shared.connectedScenes
+    /// - Parameter presenter: the view controller the toast was requested from. Its own window
+    ///   scene is the scene the toast belongs in; the global lookups are only a fallback for a
+    ///   presenter that is not in the hierarchy yet.
+    private func makeToastWindow(for presenter: UIViewController) -> ToastPassthroughWindow? {
+        guard let scene = presenter.view.window?.windowScene
+                ?? UIApplication.shared.connectedScenes
             .compactMap({ $0 as? UIWindowScene })
             .first(where: { $0.activationState == .foregroundActive })
                 ?? UIApplication.shared.connectedScenes
@@ -177,7 +185,7 @@ final public class WMFReadingListToastPresenter {
     private func addToast(to outsidePresenter: UIViewController, config: WMFReadingListToastConfig) {
         guard isToastHidden else { return }
 
-        guard let window = makeToastWindow(),
+        guard let window = makeToastWindow(for: outsidePresenter),
               let rootView = window.rootViewController?.view else {
             debugPrint("Could not create toast window")
             return
@@ -195,10 +203,8 @@ final public class WMFReadingListToastPresenter {
         // Position above the tab bar / toolbar when visible, matching WMFToastPresenter.
         // We read the toolbar offset from the key window's rootViewController since
         // our toast window doesn't have a tab bar.
-        let keyWindow = UIApplication.shared.connectedScenes
-            .compactMap({ $0 as? UIWindowScene })
-            .flatMap({ $0.windows })
-            .first(where: { $0.isKeyWindow })
+        let keyWindow = outsidePresenter.view.window
+            ?? window.windowScene?.windows.first(where: { $0.isKeyWindow })
         let toolbarOffset = keyWindow?.rootViewController?.visibleToolbarHeightAboveSafeArea() ?? 0
 
         let bottomConstant: CGFloat
@@ -214,8 +220,10 @@ final public class WMFReadingListToastPresenter {
 
         NSLayoutConstraint.activate([
             containerView.bottomAnchor.constraint(equalTo: anchor, constant: bottomConstant),
-            containerView.leadingAnchor.constraint(equalTo: rootView.leadingAnchor),
-            containerView.trailingAnchor.constraint(equalTo: rootView.trailingAnchor)
+            // Horizontally inside the safe area: side insets are not always symmetrical, and a
+            // full-width container would let the card run under a rounded corner or cutout.
+            containerView.leadingAnchor.constraint(equalTo: rootView.safeAreaLayoutGuide.leadingAnchor),
+            containerView.trailingAnchor.constraint(equalTo: rootView.safeAreaLayoutGuide.trailingAnchor)
         ])
 
         let model = WMFReadingListToastModel(config: config)
@@ -262,25 +270,26 @@ final public class WMFReadingListToastPresenter {
 
         containerView.addSubview(shadowContainer)
 
-        let cardLeading = shadowContainer.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: 16)
-        let cardTrailing = shadowContainer.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -16)
+        // Fills the width it is given up to a readable maximum, then centres — see the same
+        // pattern in `WMFToastPresenter` for why this is stated as inequalities rather than
+        // switched on the device family.
+        let cardLeading = shadowContainer.leadingAnchor.constraint(greaterThanOrEqualTo: containerView.leadingAnchor, constant: 16)
+        let cardTrailing = shadowContainer.trailingAnchor.constraint(lessThanOrEqualTo: containerView.trailingAnchor, constant: -16)
         cardLeading.priority = .required
         cardTrailing.priority = .required
+
+        let cardFillWidth = shadowContainer.widthAnchor.constraint(equalTo: containerView.widthAnchor, constant: -32)
+        cardFillWidth.priority = .defaultHigh
 
         NSLayoutConstraint.activate([
             cardLeading,
             cardTrailing,
+            cardFillWidth,
+            shadowContainer.widthAnchor.constraint(lessThanOrEqualToConstant: Self.maximumToastWidth),
+            shadowContainer.centerXAnchor.constraint(equalTo: containerView.centerXAnchor),
             shadowContainer.topAnchor.constraint(equalTo: containerView.topAnchor),
             shadowContainer.bottomAnchor.constraint(equalTo: containerView.bottomAnchor)
         ])
-
-        if UIDevice.current.userInterfaceIdiom == .pad {
-            let maxWidth: CGFloat = 400
-            NSLayoutConstraint.activate([
-                shadowContainer.widthAnchor.constraint(lessThanOrEqualToConstant: maxWidth),
-                shadowContainer.centerXAnchor.constraint(equalTo: containerView.centerXAnchor)
-            ])
-        }
 
         containerView.setContentHuggingPriority(.required, for: .vertical)
         containerView.setContentCompressionResistancePriority(.required, for: .vertical)

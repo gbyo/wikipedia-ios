@@ -4,6 +4,8 @@ import WMFData
 public struct WMFSavedAllArticlesView: View {
     
     @ObservedObject var appEnvironment = WMFAppEnvironment.current
+    // Scale of the display this list is rendering on, for hairline dividers.
+    @Environment(\.displayScale) private var displayScale
     @ObservedObject var viewModel: WMFSavedAllArticlesViewModel
     @Environment(\.verticalSizeClass) var verticalSizeClass
     
@@ -86,7 +88,7 @@ public struct WMFSavedAllArticlesView: View {
                         
                         Divider()
                             .background(Color(uiColor: appEnvironment.theme.border))
-                            .frame(height: max(1.0 / UIScreen.main.scale, 0.5))
+                            .frame(height: max(1.0 / displayScale, 0.5))
                     }
                     
                     .listRowInsets(EdgeInsets())

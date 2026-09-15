@@ -317,7 +317,7 @@ final class WhichCameFirstCoordinator: NSObject, Coordinator {
 
             let shareView = WMFWhichCameFirstShareView(viewModel: shareViewModel, theme: Theme.wmfTheme(from: self.theme))
             let renderer = ImageRenderer(content: shareView)
-            renderer.scale = UIScreen.main.scale
+            renderer.scale = max(self.navigationController.traitCollection.displayScale, 1)
             guard let image = renderer.uiImage else { return }
 
             let shareText = WMFLocalizedString("which-came-first-share-activity-text", value: "I'm playing \"Which came first?\" a daily trivia game on the Wikipedia iOS app https://apps.apple.com/app/apple-store/id324715238?pt=208305&ct=wiki_game_202605&mt=8", comment: "Text shared when a user shares the Which Came First game via Messages, Notes, or other text-based share targets.")

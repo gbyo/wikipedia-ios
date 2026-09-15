@@ -101,7 +101,7 @@ class SinglePageWebViewController: ThemeableViewController, WMFNavigationBarConf
     }()
 
     private(set) lazy var webView: WKWebView = {
-        let webView = WKWebView(frame: UIScreen.main.bounds, configuration: webViewConfiguration)
+        let webView = WKWebView(frame: .zero, configuration: webViewConfiguration)
         webView.navigationDelegate = self
         webView.uiDelegate = self
         

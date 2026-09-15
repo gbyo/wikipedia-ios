@@ -16,7 +16,7 @@ final class TalkPageCoffeeRollViewController: ThemeableViewController, WMFNaviga
     // MARK: - Lifecycle
 
     override func loadView() {
-        let coffeeRollView = TalkPageCoffeeRollView(theme: theme, viewModel: viewModel, frame: UIScreen.main.bounds)
+        let coffeeRollView = TalkPageCoffeeRollView(theme: theme, viewModel: viewModel, frame: .zero)
         view = coffeeRollView
         coffeeRollView.configure(viewModel: viewModel)
     }

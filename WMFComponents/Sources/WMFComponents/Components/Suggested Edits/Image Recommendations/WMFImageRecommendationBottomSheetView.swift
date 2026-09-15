@@ -111,7 +111,7 @@ public class WMFImageRecommendationBottomSheetView: WMFComponentView {
     private let buttonFont: UIFont = WMFFont.for(.boldCallout)
 
     private(set) lazy var toolbar: UIToolbar = {
-        let toolbar = UIToolbar(frame: CGRect(x: 0, y: 0, width: UIScreen.main.bounds.width, height: 44))
+        let toolbar = UIToolbar(frame: CGRect(x: 0, y: 0, width: 0, height: 44))
         toolbar.translatesAutoresizingMaskIntoConstraints = false
         return toolbar
     }()
@@ -152,8 +152,7 @@ public class WMFImageRecommendationBottomSheetView: WMFComponentView {
     }()
 
     private var regularSizeClass: Bool {
-        return traitCollection.horizontalSizeClass == .regular &&
-        traitCollection.horizontalSizeClass == .regular ? true : false
+        return traitCollection.horizontalSizeClass == .regular
     }
 
     private var padding: CGFloat {
@@ -164,8 +163,10 @@ public class WMFImageRecommendationBottomSheetView: WMFComponentView {
         return regularSizeClass ? self.frame.width/2-padding : 150
     }
 
+    // Sized against this sheet rather than the screen: the sheet is what the image sits in, and
+    // it is the only one of the two that changes when the scene is resized.
     private var imageViewHeight: CGFloat {
-        return regularSizeClass ? UIScreen.main.bounds.height/4 : 150
+        return regularSizeClass ? self.frame.height/4 : 150
     }
 
     private var cutoutWidth: CGFloat {

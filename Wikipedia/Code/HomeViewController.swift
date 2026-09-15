@@ -170,10 +170,12 @@ final class HomeViewController: UIViewController, WMFNavigationBarConfiguring, T
     private func shareForYouArticle(_ article: WMFForYouArticleCardViewModel) {
         guard let articleURL = Self.articleURL(for: article) else { return }
         let activityVC = UIActivityViewController(activityItems: [articleURL], applicationActivities: nil)
-        if UIDevice.current.userInterfaceIdiom == .pad {
-            activityVC.popoverPresentationController?.sourceView = view
-            activityVC.popoverPresentationController?.sourceRect = view.bounds
-        }
+        // UIKit presents an activity sheet as a popover in any regular-width scene, and a popover
+        // without a source view or bar button item is a hard exception. That is no longer an
+        // iPad-only situation: an iPhone app gets regular width when it is mirrored, resized on
+        // iPad, or on a Duo inner display. Setting the anchor is harmless in compact width.
+        activityVC.popoverPresentationController?.sourceView = view
+        activityVC.popoverPresentationController?.sourceRect = view.bounds
         present(activityVC, animated: true)
     }
     

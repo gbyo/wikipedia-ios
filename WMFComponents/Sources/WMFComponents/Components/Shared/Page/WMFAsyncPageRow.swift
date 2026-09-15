@@ -132,7 +132,11 @@ struct WMFAsyncPageRow: View {
     }
 
     @ObservedObject var viewModel: WMFAsyncPageRowViewModel
-    
+
+    /// Width this row is laid out in, so the context menu preview can size itself against the
+    /// scene rather than the screen.
+    @State private var rowWidth: CGFloat = 0
+
     init (viewModel: WMFAsyncPageRowViewModel) {
         self.viewModel = viewModel
     }
@@ -238,9 +242,10 @@ struct WMFAsyncPageRow: View {
             }
         } preview: {
             if let previewViewModel = viewModel.previewViewModel() {
-                WMFArticlePreviewView(viewModel: previewViewModel)
+                WMFArticlePreviewView(viewModel: previewViewModel, availableWidth: rowWidth)
             }
         }
+        .wmfOnWidthChange { rowWidth = $0 }
         
     }
 }

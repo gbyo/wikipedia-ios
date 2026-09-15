@@ -39,7 +39,10 @@ class WMFWelcomeAnalyticsViewController: ThemeableViewController {
 
     @IBAction func showPrivacyAndTermsActionSheet(_ sender: AnyObject) {
 
-        let alertPreferredStyle: UIAlertController.Style = UIDevice.current.userInterfaceIdiom == .pad ? .alert : .actionSheet
+        // An action sheet is presented as an anchored popover in regular width, which this call
+        // site has no anchor for — so regular-width canvases get the alert style whether they
+        // come from an iPad or from an iPhone app given the room.
+        let alertPreferredStyle: UIAlertController.Style = traitCollection.horizontalSizeClass == .regular ? .alert : .actionSheet
 
         let alertController = UIAlertController(title: nil, message: nil, preferredStyle: alertPreferredStyle)
 

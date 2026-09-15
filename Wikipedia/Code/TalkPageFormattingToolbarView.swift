@@ -68,7 +68,10 @@ final class TalkPageFormattingToolbarView: SetupView {
     }()
 
     init() {
-        super.init(frame: CGRect.init(x: 0, y: 0, width: UIScreen.main.bounds.width, height: 44))
+        // Used as an `inputAccessoryView`: UIKit sizes it to the width of the input view it is
+        // attached to, so only the height is stated here.
+        super.init(frame: CGRect(x: 0, y: 0, width: 0, height: 44))
+        autoresizingMask = .flexibleWidth
     }
 
     required init?(coder: NSCoder) {

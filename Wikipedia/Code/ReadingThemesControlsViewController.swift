@@ -22,6 +22,13 @@ class ReadingThemesControlsViewController: UIViewController {
     fileprivate var currentValue: Int?
     
     @IBOutlet weak var brightnessSlider: UISlider!
+
+    /// The display this control is actually shown on. Brightness is a genuine display property,
+    /// but it belongs to the screen backing this scene — which is not necessarily the main one
+    /// when the app is mirrored, on an external display, or on a two-display device.
+    private var currentScreen: UIScreen {
+        view.window?.windowScene?.screen ?? UIScreen.main
+    }
     
     @IBOutlet weak var lightThemeButton: UIButton!
     @IBOutlet weak var sepiaThemeButton: UIButton!
@@ -72,7 +79,7 @@ class ReadingThemesControlsViewController: UIViewController {
                 self.currentValue = nil
             }
         }
-        brightnessSlider.value = Float(UIScreen.main.brightness)
+        brightnessSlider.value = Float(currentScreen.brightness)
         
         slider.accessibilityLabel = CommonStrings.textSizeSliderAccessibilityLabel
         slider.accessibilityIdentifier = AccessibilityIdentifiers.Article.readingThemesTextSizeSlider
@@ -181,7 +188,7 @@ class ReadingThemesControlsViewController: UIViewController {
     }
     
     @objc func screenBrightnessChangedInApp(notification: Notification) {
-        brightnessSlider.value = Float(UIScreen.main.brightness)
+        brightnessSlider.value = Float(currentScreen.brightness)
     }
 
     @objc fileprivate func _logBrightnessChange() {
@@ -206,7 +213,7 @@ class ReadingThemesControlsViewController: UIViewController {
     }
     
     @IBAction func brightnessSliderValueChanged(_ sender: UISlider) {
-        UIScreen.main.brightness = CGFloat(sender.value)
+        currentScreen.brightness = CGFloat(sender.value)
         logBrightnessChange()
     }
     

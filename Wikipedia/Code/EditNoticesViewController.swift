@@ -29,7 +29,7 @@ class EditNoticesViewController: ThemeableViewController {
     }
 
     override func loadView() {
-        let editNoticesView = EditNoticesView(frame: UIScreen.main.bounds)
+        let editNoticesView = EditNoticesView(frame: .zero)
         view = editNoticesView
         editNoticesView.configure(viewModel: viewModel, theme: theme)
 

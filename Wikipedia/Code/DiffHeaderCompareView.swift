@@ -8,7 +8,7 @@ class DiffHeaderCompareView: SetupView {
     lazy var stackView: UIStackView = {
         let stackView = UIStackView()
         stackView.translatesAutoresizingMaskIntoConstraints = false
-        stackView.axis = traitCollection.horizontalSizeClass == .compact ? .vertical : .horizontal
+        stackView.axis = .vertical
         stackView.spacing = 16
         stackView.alignment = .top
         return stackView
@@ -138,24 +138,31 @@ class DiffHeaderCompareView: SetupView {
         }
     }
 
-    func setupStackView() {
-        if traitCollection.horizontalSizeClass == .compact {
-            if smallerDevice() {
-                stackView.axis = .vertical
-            } else {
-                stackView.axis = .horizontal
-            }
-        } else {
-            stackView.axis = .horizontal
-        }
+    override func layoutSubviews() {
+        super.layoutSubviews()
+
+        // The from/to blocks sit side by side only when this view is actually wide enough for
+        // them, which has to be re-evaluated on every layout: the scene can be resized (iPhone
+        // Mirroring, an iPhone app on iPad, unfolding an iPhone Duo) long after the view was
+        // built, and the physical screen the old check consulted never changes when it does.
+        setupStackView()
     }
 
-    func smallerDevice() -> Bool {
-        let screenWidth = UIScreen.main.bounds.width
-        if screenWidth <= 375 {
-            return true
-        }
-        return false
+    func setupStackView() {
+        let axis: NSLayoutConstraint.Axis = hasRoomForSideBySideComparison ? .horizontal : .vertical
+        guard stackView.axis != axis else { return }
+        stackView.axis = axis
+    }
+
+    /// Minimum width at which the from/to blocks read side by side. Below it they stack, which
+    /// is what iPhones at or under 375pt have always done.
+    private static let minimumWidthForSideBySideComparison: CGFloat = 375
+
+    private var hasRoomForSideBySideComparison: Bool {
+        // Before the first layout pass there is no width to judge by; the horizontal default
+        // matches what wider layouts get, and `layoutSubviews` corrects it as soon as there is.
+        guard bounds.width > 0 else { return true }
+        return bounds.width > Self.minimumWidthForSideBySideComparison
     }
 
     func update(_ viewModel: DiffHeaderCompareViewModel) {

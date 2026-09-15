@@ -57,7 +57,7 @@ public struct WMFHomeFeedInterestsSettingsView: View {
                             WMFInterestArticleGridView(
                                 viewModels: viewModel.gridViewModels,
                                 theme: theme,
-                                viewportSize: geometry.size,
+                                availableWidth: geometry.size.width,
                                 onTap: { vm in
                                     viewModel.toggleArticleSelection(vm)
                                 }

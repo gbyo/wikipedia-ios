@@ -26,7 +26,9 @@ final public class WMFImageRecommendationsBottomSheetViewController: WMFCanvasVi
     public override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         if let bottomViewModel = populateImageSheetRecommendationViewModel(for: viewModel.currentRecommendation?.imageData) {
-            let bottomSheetView = WMFImageRecommendationBottomSheetView(frame: UIScreen.main.bounds, viewModel: bottomViewModel)
+            // Sized from this view controller's own view — it is pinned to its edges anyway, and the
+            // sheet's width/height, not the display's, is what its internal metrics key off.
+            let bottomSheetView = WMFImageRecommendationBottomSheetView(frame: view.bounds, viewModel: bottomViewModel)
             bottomSheetView.delegate = self
             addComponent(bottomSheetView, pinToEdges: true)
             self.bottomSheetView = bottomSheetView

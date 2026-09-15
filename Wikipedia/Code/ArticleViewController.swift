@@ -347,10 +347,10 @@ class ArticleViewController: ThemeableViewController, UIScrollViewDelegate, WMFN
         return imageView
     }()
 
-    lazy var leadImageBorderHeight: CGFloat = {
-        let scale = UIScreen.main.scale
+    var leadImageBorderHeight: CGFloat {
+        let scale = traitCollection.displayScale
         return scale > 1 ? 0.5 : 1
-    }()
+    }
 
     lazy var leadImageContainerView: UIView = {
 
@@ -470,11 +470,11 @@ class ArticleViewController: ThemeableViewController, UIScrollViewDelegate, WMFN
             self.tableOfContentsController.update(with: self.traitCollection)
             self.toolbarController?.update()
 
+            // Any scene can change horizontal size class now, not just iPad ones, so the
+            // navigation bar is rebuilt whenever this one does.
             if #available(iOS 18, *) {
-                if UIDevice.current.userInterfaceIdiom == .pad {
-                    if previousTraitCollection.horizontalSizeClass != self.traitCollection.horizontalSizeClass {
-                        self.configureNavigationBar()
-                    }
+                if previousTraitCollection.horizontalSizeClass != self.traitCollection.horizontalSizeClass {
+                    self.configureNavigationBar()
                 }
             }
         }

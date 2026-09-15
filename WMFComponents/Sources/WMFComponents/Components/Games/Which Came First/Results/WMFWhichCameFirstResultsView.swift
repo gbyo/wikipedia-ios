@@ -16,8 +16,9 @@ public struct WMFWhichCameFirstResultsView: View {
     private var theme: WMFTheme { appEnvironment.theme }
     
     private func headerHeight(for height: CGFloat) -> CGFloat {
-        let isCompactPhone = UIDevice.current.userInterfaceIdiom != .pad && height <= 667
-        return isCompactPhone ? height / 5 : height / 4
+        // Short canvases give the header proportionally less room, whatever is providing them.
+        let isShortCanvas = height <= 667
+        return isShortCanvas ? height / 5 : height / 4
     }
     
     private var isAccessibilitySize: Bool {

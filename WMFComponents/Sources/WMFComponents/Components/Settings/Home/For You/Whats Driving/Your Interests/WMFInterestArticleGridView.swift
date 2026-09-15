@@ -5,9 +5,9 @@ struct WMFInterestArticleGridView: View {
 
     let viewModels: [WMFInterestArticleCardViewModel]
     let theme: WMFTheme
-    /// Viewport (not content) size, used to pick the column count the way the article tabs
-    /// grid does — more columns on iPad and in landscape.
-    let viewportSize: CGSize
+    /// Width the grid is actually laid out in, used to pick the column count the way the
+    /// article tabs grid does — more columns the more room there is, whatever the device.
+    let availableWidth: CGFloat
     let onTap: (WMFInterestArticleCardViewModel) -> Void
 
     // At accessibility sizes half-width columns word-break the scaled titles, so the grid
@@ -15,7 +15,7 @@ struct WMFInterestArticleGridView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private var columnCount: Int {
-        WMFCardGridColumns.count(for: viewportSize, isAccessibilitySize: dynamicTypeSize.isAccessibilitySize, idiom: UIDevice.current.userInterfaceIdiom)
+        WMFCardGridColumns.count(forAvailableWidth: availableWidth, isAccessibilitySize: dynamicTypeSize.isAccessibilitySize)
     }
 
     /// Distributes cards into `columnCount` masonry columns, each card going to the currently

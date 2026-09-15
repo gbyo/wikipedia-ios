@@ -934,6 +934,13 @@ public class WMFYearInReviewViewModel: ObservableObject {
         populateReportAndUpdateSlides()
     }
     
+    /// Scale to rasterize shareable slide images at. Taken from the trait collection the app is
+    /// currently presenting in rather than from the main screen, which says nothing about the
+    /// display this scene is actually on.
+    private var shareImageRenderScale: CGFloat {
+        max(WMFAppEnvironment.current.traitCollection.displayScale, 1)
+    }
+
     private func incrementSlideIndex() {
         currentSlideIndex = (currentSlideIndex + 1) % slides.count
     }
@@ -962,7 +969,7 @@ public class WMFYearInReviewViewModel: ObservableObject {
             let view = WMFYearInReviewSlideStandardShareableView(viewModel: viewModel, hashtag: hashtag, needsMarkdownSubtitle: needsMarkdownSubtitle)
             let renderer = ImageRenderer(content: view)
             renderer.proposedSize = .init(width: 402, height: nil)
-            renderer.scale = UIScreen.main.scale
+            renderer.scale = shareImageRenderScale
             if let uiImage = renderer.uiImage {
                 coordinatorDelegate?.handleYearInReviewAction(.share(image: uiImage))
             }
@@ -970,7 +977,7 @@ public class WMFYearInReviewViewModel: ObservableObject {
             let view = WMFYearInReviewSlideMostReadDateV3ShareableView(viewModel: viewModel, hashtag: hashtag)
             let renderer = ImageRenderer(content: view)
             renderer.proposedSize = .init(width: 402, height: nil)
-            renderer.scale = UIScreen.main.scale
+            renderer.scale = shareImageRenderScale
             if let uiImage = renderer.uiImage {
                 coordinatorDelegate?.handleYearInReviewAction(.share(image: uiImage))
             }
@@ -981,7 +988,7 @@ public class WMFYearInReviewViewModel: ObservableObject {
             let view = WMFYearInReviewSlideLocationShareableView(viewModel: viewModel, hashtag: hashtag)
             let renderer = ImageRenderer(content: view)
             renderer.proposedSize = .init(width: 402, height: nil)
-            renderer.scale = UIScreen.main.scale
+            renderer.scale = shareImageRenderScale
             if let uiImage = renderer.uiImage {
                 coordinatorDelegate?.handleYearInReviewAction(.share(image: uiImage))
             }
@@ -997,7 +1004,7 @@ public class WMFYearInReviewViewModel: ObservableObject {
             let view = WMFYearInReviewSlideStandardShareableView(viewModel: viewModel, hashtag: hashtag, needsMarkdownSubtitle: needsMarkdownSubtitle)
             let renderer = ImageRenderer(content: view)
             renderer.proposedSize = .init(width: 402, height: nil)
-            renderer.scale = UIScreen.main.scale
+            renderer.scale = shareImageRenderScale
             if let uiImage = renderer.uiImage {
                 coordinatorDelegate?.handleYearInReviewAction(.share(image: uiImage))
             }
@@ -1006,7 +1013,7 @@ public class WMFYearInReviewViewModel: ObservableObject {
             let view = WMFYearInReviewSlideHighlightShareableView(viewModel: viewModel)
             let renderer = ImageRenderer(content: view)
             renderer.proposedSize = .init(width: 393, height: nil)
-            renderer.scale = UIScreen.main.scale
+            renderer.scale = shareImageRenderScale
             if let uiImage = renderer.uiImage {
                 coordinatorDelegate?.handleYearInReviewAction(.share(image: uiImage))
             }
@@ -1156,7 +1163,8 @@ public class WMFYearInReviewViewModel: ObservableObject {
     private func resolvedLineLimit(_ strategy: LineLimitStrategy) -> Int {
         switch strategy {
         case .automatic:
-            return UIDevice.current.userInterfaceIdiom == .pad ? 3 : 3
+            // Both branches of the device check this replaced returned 3.
+            return 3
         case .fixed(let n):
             return n
         }

@@ -8,6 +8,10 @@ public struct WMFHistoryView: View {
     @ObservedObject var appEnvironment = WMFAppEnvironment.current
     @ObservedObject var viewModel: WMFHistoryViewModel
 
+    /// Width the rows are laid out in, so the context menu preview can size itself against the
+    /// scene rather than the screen.
+    @State private var rowWidth: CGFloat = 0
+
     var theme: WMFTheme {
         return appEnvironment.theme
     }
@@ -109,8 +113,9 @@ public struct WMFHistoryView: View {
             }
             .labelStyle(.titleAndIcon)
         } preview: {
-            WMFArticlePreviewView(viewModel: getPreviewViewModel(from:item))
+            WMFArticlePreviewView(viewModel: getPreviewViewModel(from: item), availableWidth: rowWidth)
         }
+        .wmfOnWidthChange { rowWidth = $0 }
         .overlay(
             GeometryReader { geometry in
                 Color.clear

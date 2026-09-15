@@ -171,7 +171,7 @@ class TalkPageViewController: ThemeableViewController, WMFNavigationBarConfiguri
     }
 
     override func loadView() {
-        let talkPageView = TalkPageView(frame: UIScreen.main.bounds)
+        let talkPageView = TalkPageView(frame: .zero)
         view = talkPageView
     }
 
