@@ -5,17 +5,17 @@ import WMFData
 struct WMFArticlePreviewView: View {
     let viewModel: WMFArticlePreviewViewModel
 
+    /// Width of the row or grid that presented this preview, measured from its own geometry.
+    /// See `WMFArticlePreviewSizing` for why the preview cannot negotiate this itself.
+    let availableWidth: CGFloat
+
     @ObservedObject var appEnvironment = WMFAppEnvironment.current
     @Environment(\.colorScheme) var colorScheme
 
     var theme: WMFTheme { appEnvironment.theme }
 
-    var screenWidth: CGFloat {
-        UIDevice.current.userInterfaceIdiom == .pad ? 380 : UIScreen.main.bounds.width
-    }
-
     var body: some View {
-        let width = screenWidth - 32
+        let width = WMFArticlePreviewSizing.width(forAvailableWidth: availableWidth)
         let hasTopVisual = (viewModel.imageURL != nil) || (viewModel.image != nil && viewModel.backgroundImage != nil)
         let headerHeight = width * 0.5
         let finalHeight = hasTopVisual ? width : width / 2

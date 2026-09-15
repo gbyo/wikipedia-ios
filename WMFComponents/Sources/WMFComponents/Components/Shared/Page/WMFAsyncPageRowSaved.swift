@@ -54,6 +54,10 @@ struct WMFAsyncPageRowSaved: View {
     let onOpenInNewTab: () -> Void
     let onOpenInBackgroundTab: () -> Void
 
+    /// Width this row is laid out in, so the context menu preview can size itself against the
+    /// scene rather than the screen.
+    @State private var rowWidth: CGFloat = 0
+
     private var maxReadableWidth: CGFloat {
         switch dynamicTypeSize {
         case .xSmall, .small, .medium, .large:
@@ -178,8 +182,9 @@ struct WMFAsyncPageRowSaved: View {
             .labelStyle(.titleAndIcon)
 
         } preview: {
-            WMFArticlePreviewView(viewModel: getPreviewViewModel(from:viewModel))
+            WMFArticlePreviewView(viewModel: getPreviewViewModel(from: viewModel), availableWidth: rowWidth)
         }
+        .wmfOnWidthChange { rowWidth = $0 }
         .swipeActions(edge: .trailing, allowsFullSwipe: true) {
 
             if !viewModel.isEditing {

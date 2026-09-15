@@ -174,6 +174,7 @@ public struct WMFArticleTabsView: View {
                                 ArticlePreviewContainer(
                                        tab: tab,
                                        viewModel: viewModel,
+                                       availableWidth: geometry.size.width,
                                        build: { getPreviewViewModel(from: $0) }
                                    )
                             })
@@ -473,10 +474,12 @@ struct AspectRatioModifier: ViewModifier {
 private struct ArticlePreviewContainer: View {
     @ObservedObject var tab: ArticleTab
     @ObservedObject var viewModel: WMFArticleTabsViewModel
+    /// Width of the grid presenting this preview, from its own geometry.
+    let availableWidth: CGFloat
     let build: (ArticleTab) -> WMFArticlePreviewViewModel
 
     var body: some View {
-        WMFArticlePreviewView(viewModel: build(tab))
+        WMFArticlePreviewView(viewModel: build(tab), availableWidth: availableWidth)
             .task { await viewModel.ensureInfo(for: tab) }
     }
 }
