@@ -1,36 +1,62 @@
-import UIKit
+import CoreGraphics
 
 /// Column counts for card grids, so the interests grid reads as the same experience as the
-/// article tabs grid. Mirrors the rules in `WMFArticleTabsViewModel.calculateColumns(for:)`;
-/// kept here (rather than inline) so the counts are unit-testable and reusable.
+/// article tabs grid (`WMFArticleTabsViewModel.calculateColumns(for:)` funnels through here too).
+///
+/// The count is driven purely by how much width the grid actually gets, never by the device
+/// family: an iPhone app can be handed a tablet-sized canvas (iPhone Mirroring on Mac, running
+/// resizably on iPad, the iPhone Duo inner display), and a `.pad` idiom can be handed a
+/// third-of-a-screen Split View canvas. Both used to pick the wrong number of columns.
 enum WMFCardGridColumns {
 
+    /// Narrowest a card may get before its title/description stop being readable. Calibrated
+    /// from the established iPhone portrait layout, where two columns leave ~174pt per card.
+    static let minimumCardWidth: CGFloat = 170
+
+    /// Horizontal gap between columns, matching the grids' own spacing.
+    static let columnSpacing: CGFloat = 12
+
+    /// Combined leading + trailing padding around the grid.
+    static let horizontalInsets: CGFloat = 32
+
+    /// Cards stay card-sized rather than growing indefinitely, so very wide canvases cap out
+    /// where full-screen iPad already does today.
+    static let maximumColumns = 4
+
+    /// Even the narrowest canvas keeps the two-up card layout phones have always used.
+    static let minimumColumns = 2
+
     /// - Parameters:
-    ///   - size: the *viewport* size, not the grid's content size — portrait/landscape is
-    ///     derived from it.
+    ///   - availableWidth: the width the grid is actually laid out in, from the container's
+    ///     geometry — not the screen's.
     ///   - isAccessibilitySize: scaled-up text needs the full width, so it collapses to one column.
-    ///   - idiom: injectable for testing. Has no default because `UIDevice.current` is main actor
-    ///     isolated, and a main actor default value in a nonisolated function is an error in the
-    ///     Swift 6 language mode.
-    static func count(
-        for size: CGSize,
-        isAccessibilitySize: Bool,
-        idiom: UIUserInterfaceIdiom
-    ) -> Int {
+    static func count(forAvailableWidth availableWidth: CGFloat, isAccessibilitySize: Bool) -> Int {
         if isAccessibilitySize {
             return 1
         }
 
-        let isPortrait = size.height > size.width
-        guard isPortrait else {
-            return 4
+        guard availableWidth.isFinite, availableWidth > 0 else {
+            return minimumColumns
         }
 
-        guard idiom == .pad else {
-            return 2
+        var columns = minimumColumns
+        while columns < maximumColumns,
+              cardWidth(forColumns: columns + 1, availableWidth: availableWidth) >= minimumCardWidth {
+            columns += 1
         }
+        return columns
+    }
 
-        // Narrower iPads (mini) keep 3 columns so the cards don't get too cramped.
-        return size.width <= 744 ? 3 : 4
+    /// Convenience for callers that hold a container size. Only the width is consulted —
+    /// portrait/landscape is not a layout input, since a tall canvas can still be wide.
+    static func count(for size: CGSize, isAccessibilitySize: Bool) -> Int {
+        count(forAvailableWidth: size.width, isAccessibilitySize: isAccessibilitySize)
+    }
+
+    /// Width one card ends up with at a given column count.
+    static func cardWidth(forColumns columns: Int, availableWidth: CGFloat) -> CGFloat {
+        guard columns > 0 else { return 0 }
+        let contentWidth = availableWidth - horizontalInsets - columnSpacing * CGFloat(columns - 1)
+        return contentWidth / CGFloat(columns)
     }
 }

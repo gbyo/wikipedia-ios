@@ -191,29 +191,15 @@ public class WMFArticleTabsViewModel: NSObject, ObservableObject {
         return true
     }
     
+    /// - Parameter size: the grid's own container size, from its `GeometryReader`. Only the
+    ///   width matters: the shared policy in `WMFCardGridColumns` picks the most columns that
+    ///   still leave readable cards, so a wide canvas gets the wide layout whether it comes
+    ///   from an iPad, a resized iPhone window, or the iPhone Duo inner display.
     func calculateColumns(for size: CGSize) -> Int {
-        // If text is scaled up for accessibility, use single column
-        if UIApplication.shared.preferredContentSizeCategory.isAccessibilityCategory {
-            return 1
-        }
-
-        let isPortrait = size.height > size.width
-        let isPad = UIDevice.current.userInterfaceIdiom == .pad
-
-        if isPortrait {
-            if isPad {
-                // Reduce number of columns on iPad mini screen to preserve 3/4 aspect ratio
-                if size.width <= 744.0 {
-                    return 3
-                } else {
-                    return 4
-                }
-            } else {
-                return 2
-            }
-        } else {
-            return 4
-        }
+        WMFCardGridColumns.count(
+            for: size,
+            isAccessibilitySize: UIApplication.shared.preferredContentSizeCategory.isAccessibilityCategory
+        )
     }
     
     func description(for tab: ArticleTab) -> String? {
@@ -221,21 +207,17 @@ public class WMFArticleTabsViewModel: NSObject, ObservableObject {
         return description.trimmingCharacters(in: .whitespacesAndNewlines)
     }
     
+    /// Keyed off the grid's horizontal size class rather than the device family: a regular-width
+    /// canvas has room for the taller thumbnail whether it is an iPad, an iPhone app running
+    /// resizably, or the iPhone Duo inner display, and a compact one does not even on an iPad.
     func calculateImageHeight(horizontalSizeClass: UserInterfaceSizeClass?) -> Int {
+        let isRegularWidth = horizontalSizeClass == .regular
+
         if UIApplication.shared.preferredContentSizeCategory.isAccessibilityCategory {
-            if UIDevice.current.userInterfaceIdiom == .pad {
-                return 425
-            }
-            return 225
-        }
-        
-        if UIDevice.current.userInterfaceIdiom == .pad {
-            guard let horizontalSizeClass else { return 110 }
-            let isLandscape = horizontalSizeClass == .regular
-            return isLandscape ? 160 : 110
+            return isRegularWidth ? 425 : 225
         }
 
-        return 95
+        return isRegularWidth ? 160 : 95
     }
     
     func getAccessibilityLabel(for tab: ArticleTab) -> String {
