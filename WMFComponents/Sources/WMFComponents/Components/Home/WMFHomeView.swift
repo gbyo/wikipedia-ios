@@ -21,20 +21,26 @@ public struct WMFHomeView: View {
         self.viewModel = viewModel
     }
 
-    private var safeAreaTop: CGFloat {
-        UIApplication.shared.connectedScenes
-            .compactMap { $0 as? UIWindowScene }
-            .first?
-            .windows
-            .first(where: \.isKeyWindow)?
-            .safeAreaInsets.top ?? 0
-    }
-
-
     private static let tabSwitcherCornerRadius: CGFloat = 8
 
-    private var headerBarTopInset: CGFloat { safeAreaTop + 52 }
-    private var refreshIndicatorTopInset: CGFloat { headerBarTopInset + 60 }
+    /// Gap between the navigation chrome and the header bar, and between the header bar and the
+    /// refresh indicator.
+    private static let headerBarTopGap: CGFloat = 52
+    private static let refreshIndicatorGap: CGFloat = 60
+
+    /// `safeAreaTop` is the top inset measured from this view's own geometry, not from the app's
+    /// key window. The window lookup this replaced returned 0 whenever no key window was set yet
+    /// — during scene activation, or while another window was key — which placed the header 52pt
+    /// from the top of the screen, underneath the navigation bar. Worse, it read a plain global,
+    /// so SwiftUI had no dependency on it and never re-ran the layout to correct itself; the
+    /// header stayed behind the W until something else happened to invalidate the body.
+    private func headerBarTopInset(safeAreaTop: CGFloat) -> CGFloat {
+        safeAreaTop + Self.headerBarTopGap
+    }
+
+    private func refreshIndicatorTopInset(safeAreaTop: CGFloat) -> CGFloat {
+        headerBarTopInset(safeAreaTop: safeAreaTop) + Self.refreshIndicatorGap
+    }
 
     private var isForYou: Bool { viewModel.selectedTab == .forYou }
 
@@ -52,13 +58,19 @@ public struct WMFHomeView: View {
     }
 
     public var body: some View {
-        mainContent
-            .animation(.easeInOut(duration: 0.2), value: viewModel.isRefreshingForYou)
-            .ignoresSafeArea(.keyboard)
-            .task { viewModel.loadCurrentTabFeedIfNeeded() }
-            .onChange(of: viewModel.selectedTab) {
-                viewModel.loadCurrentTabFeedIfNeeded()
-            }
+        // Outside `mainContent`'s top safe area opt-out, so the proxy still reports the real
+        // inset. Passing it down as a value keeps this a single layout pass — no measured
+        // geometry is written back into state, so there is no feedback loop.
+        GeometryReader { proxy in
+            mainContent(safeAreaTop: proxy.safeAreaInsets.top)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .animation(.easeInOut(duration: 0.2), value: viewModel.isRefreshingForYou)
+        .ignoresSafeArea(.keyboard)
+        .task { viewModel.loadCurrentTabFeedIfNeeded() }
+        .onChange(of: viewModel.selectedTab) {
+            viewModel.loadCurrentTabFeedIfNeeded()
+        }
     }
 
     /// The selected feed sits behind one header that outlives it.
@@ -67,12 +79,12 @@ public struct WMFHomeView: View {
     /// conditional. While each branch drew its own copy, SwiftUI tore one segmented control down and
     /// built another on every tab change, so on iOS 26 a drag across the segments lost the control
     /// it started on and the header read as if it had been replaced.
-    private var mainContent: some View {
+    private func mainContent(safeAreaTop: CGFloat) -> some View {
         ZStack(alignment: .top) {
-            feedContent
-            homeHeader
+            feedContent(safeAreaTop: safeAreaTop)
+            homeHeader(safeAreaTop: safeAreaTop)
             refreshIndicator
-                .padding(.top, refreshIndicatorTopInset)
+                .padding(.top, refreshIndicatorTopInset(safeAreaTop: safeAreaTop))
         }
         // Only the top edge: the header is placed from the top of the screen, while each feed opts
         // into a full-bleed bottom itself. Community thus keeps the bottom safe area it laid out
@@ -82,14 +94,14 @@ public struct WMFHomeView: View {
     }
 
     @ViewBuilder
-    private var feedContent: some View {
+    private func feedContent(safeAreaTop: CGFloat) -> some View {
         if isForYou {
             forYouTabContent
                 .ignoresSafeArea()
                 .environment(\.forYouHeaderBottom, headerBottom)
                 .environment(\.colorScheme, .dark)
         } else {
-            communitySection
+            communitySection(safeAreaTop: safeAreaTop)
                 .environment(\.colorScheme, theme.preferredColorScheme)
         }
     }
@@ -98,10 +110,10 @@ public struct WMFHomeView: View {
 
     /// One header for the lifetime of the view. Everything that differs between the feeds is a value
     /// this reads, never a branch around the header, so the segmented control keeps its identity.
-    private var homeHeader: some View {
+    private func homeHeader(safeAreaTop: CGFloat) -> some View {
         headerBar
             .environment(\.colorScheme, headerColorScheme)
-            .padding(.top, headerBarTopInset)
+            .padding(.top, headerBarTopInset(safeAreaTop: safeAreaTop))
             .background(headerBackground)
             .background {
                 GeometryReader { proxy in
@@ -132,26 +144,26 @@ public struct WMFHomeView: View {
     }
 
     /// The space Community reserves for the header floating over it.
-    private var communityHeaderInset: CGFloat {
+    private func communityHeaderInset(safeAreaTop: CGFloat) -> CGFloat {
         WMFHomeHeaderMetrics.communityTopInset(
             measuredHeaderBottom: headerBottom,
-            headerTopInset: headerBarTopInset
+            headerTopInset: headerBarTopInset(safeAreaTop: safeAreaTop)
         )
     }
 
     @ViewBuilder
-    private var communitySection: some View {
+    private func communitySection(safeAreaTop: CGFloat) -> some View {
         if #available(iOS 26.0, *) {
             communityTabContent
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .ignoresSafeArea(.container, edges: [.top, .bottom])
                 .safeAreaInset(edge: .top, spacing: 0) {
-                    Color.clear.frame(height: communityHeaderInset)
+                    Color.clear.frame(height: communityHeaderInset(safeAreaTop: safeAreaTop))
                 }
                 .background(Color(uiColor: theme.paperBackground).ignoresSafeArea())
         } else {
             VStack(spacing: 0) {
-                Color.clear.frame(height: communityHeaderInset)
+                Color.clear.frame(height: communityHeaderInset(safeAreaTop: safeAreaTop))
                 communityTabContent
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
