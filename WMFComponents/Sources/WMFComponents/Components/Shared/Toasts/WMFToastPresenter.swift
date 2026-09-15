@@ -5,6 +5,10 @@ import Combine
 @MainActor
 public final class WMFToastPresenter {
 
+    /// Widest a toast gets before it stops growing and centres instead. Keyed off available
+    /// width rather than the device family so wide iPhone scenes cap out too.
+    private static let maximumToastWidth: CGFloat = 400
+
     // MARK: - Nested Types
 
     public enum DismissEvent: Sendable {
@@ -174,13 +178,20 @@ public final class WMFToastPresenter {
         containerView.addSubview(shadowContainer)
         currentToast = shadowContainer
 
-        // Position constraints
+        // Position constraints.
+        //
+        // The toast fills the width it is given, up to a readable maximum, and centres in
+        // whatever is left over. Stated as inequalities plus a lower-priority "fill" so the same
+        // constraints describe every canvas: a phone-width scene stretches to the 16pt insets,
+        // while a wide one (iPad, a mirrored or resized iPhone window, a Duo inner display) caps
+        // out and centres. The old version added a required max-width only on iPad, on top of
+        // required leading *and* trailing pins, which is unsatisfiable.
         let leading = shadowContainer.leadingAnchor.constraint(
-            equalTo: containerView.safeAreaLayoutGuide.leadingAnchor,
+            greaterThanOrEqualTo: containerView.safeAreaLayoutGuide.leadingAnchor,
             constant: 16
         )
         let trailing = shadowContainer.trailingAnchor.constraint(
-            equalTo: containerView.safeAreaLayoutGuide.trailingAnchor,
+            lessThanOrEqualTo: containerView.safeAreaLayoutGuide.trailingAnchor,
             constant: -16
         )
         let toolbarOffset = currentKeyboardHeight > 0 ? currentKeyboardHeight : containerView.rootViewController?.visibleToolbarHeightAboveSafeArea() ?? 0
@@ -201,15 +212,20 @@ public final class WMFToastPresenter {
         trailing.priority = .required
         bottom.priority = .required
 
-        NSLayoutConstraint.activate([leading, trailing, bottom])
+        let fillWidth = shadowContainer.widthAnchor.constraint(
+            equalTo: containerView.safeAreaLayoutGuide.widthAnchor,
+            constant: -32
+        )
+        fillWidth.priority = .defaultHigh
 
-        if UIDevice.current.userInterfaceIdiom == .pad {
-            let maxWidth: CGFloat = 400
-            NSLayoutConstraint.activate([
-                shadowContainer.widthAnchor.constraint(lessThanOrEqualToConstant: maxWidth),
-                shadowContainer.centerXAnchor.constraint(equalTo: containerView.centerXAnchor)
-            ])
-        }
+        NSLayoutConstraint.activate([
+            leading,
+            trailing,
+            bottom,
+            fillWidth,
+            shadowContainer.widthAnchor.constraint(lessThanOrEqualToConstant: Self.maximumToastWidth),
+            shadowContainer.centerXAnchor.constraint(equalTo: containerView.safeAreaLayoutGuide.centerXAnchor)
+        ])
 
         UIView.animate(
             withDuration: 0.35,
