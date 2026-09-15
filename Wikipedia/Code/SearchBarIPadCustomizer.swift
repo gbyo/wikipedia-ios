@@ -2,11 +2,13 @@ import UIKit
 import WMFComponents
 import WMFNativeLocalizations
 
-/// Encapsulates the iPad 26 (regular-width) custom back-chevron and clear-button workarounds
+/// Encapsulates the iOS 26 regular-width custom back-chevron and clear-button workarounds
 /// for `UISearchController`.
 ///
-/// On iPad 26 in regular width, `UISearchController` renders the search bar inline in the
-/// navigation bar without a visible Cancel button. This helper installs:
+/// In regular width on iOS 26, `UISearchController` renders the search bar inline in the
+/// navigation bar without a visible Cancel button. That is a property of the width the search
+/// bar is given, not of the device — an iPhone app can be handed a regular-width canvas when it
+/// is mirrored, resized on iPad, or on the iPhone Duo inner display. This helper installs:
 ///   - A chevron ← button as the left view (dismisses the search controller)
 ///   - A custom ✕ clear button as the right view (clears text, hides itself when bar is empty)
 
@@ -36,10 +38,12 @@ final class SearchBarIPadCustomizer: NSObject, UISearchControllerDelegate {
 
     private var customClearButton: UIButton?
 
-    private var isIPad26RegularHSizeClass: Bool {
+    /// The inline-search-bar layout this works around is what `UISearchController` does in a
+    /// regular-width navigation bar, whatever device provides that width — so it is keyed off the
+    /// search controller's own size class rather than the device family.
+    private func needsRegularWidthCustomization(for searchController: UISearchController) -> Bool {
         if #available(iOS 26.0, *) {
-            return UIDevice.current.userInterfaceIdiom == .pad &&
-                   UITraitCollection.current.horizontalSizeClass == .regular
+            return searchController.traitCollection.horizontalSizeClass == .regular
         }
         return false
     }
@@ -47,7 +51,7 @@ final class SearchBarIPadCustomizer: NSObject, UISearchControllerDelegate {
     // MARK: - UISearchControllerDelegate
 
     func willPresentSearchController(_ searchController: UISearchController) {
-        if isIPad26RegularHSizeClass {
+        if needsRegularWidthCustomization(for: searchController) {
             searchController.searchBar.searchTextField.clearButtonMode = .never
 
             let backButton = UIButton(type: .system)
@@ -77,7 +81,7 @@ final class SearchBarIPadCustomizer: NSObject, UISearchControllerDelegate {
     }
 
     func willDismissSearchController(_ searchController: UISearchController) {
-        if isIPad26RegularHSizeClass {
+        if needsRegularWidthCustomization(for: searchController) {
             let magnifyingGlass = UIImageView(image: WMFSFSymbolIcon.for(symbol: .magnifyingGlass))
             magnifyingGlass.tintColor = theme.colors.secondaryText
             searchController.searchBar.searchTextField.leftView = magnifyingGlass
@@ -109,7 +113,7 @@ final class SearchBarIPadCustomizer: NSObject, UISearchControllerDelegate {
     /// Call this whenever the search bar text changes — from `UISearchBarDelegate.searchBar(_:textDidChange:)`
     /// or `UISearchResultsUpdating.updateSearchResults(for:)`.
     func updateClearButtonVisibility(text: String, for searchController: UISearchController) {
-        guard isIPad26RegularHSizeClass, let clearButton = customClearButton else { return }
+        guard needsRegularWidthCustomization(for: searchController), let clearButton = customClearButton else { return }
         let hasText = text.wmf_hasNonWhitespaceText
         searchController.searchBar.searchTextField.rightView = hasText ? clearButton : nil
     }

@@ -399,7 +399,7 @@ class ColumnarCollectionViewController: ThemeableViewController, ColumnarCollect
 
         guard #available(iOS 18.0, *),
               UIDevice.current.userInterfaceIdiom == .pad,
-            UITraitCollection.current.horizontalSizeClass == .regular else {
+              traitCollection.horizontalSizeClass == .regular else {
             return
         }
 

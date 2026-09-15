@@ -72,10 +72,12 @@ extension ShareableArticlesProvider where Self: UIViewController & MEPEventsProv
         }
         
         let shareActivityController = ShareActivityController(article: article, customActivities: customActivities)
-        if UIDevice.current.userInterfaceIdiom == .pad {
-            shareActivityController.popoverPresentationController?.sourceView = sourceView ?? view
-            shareActivityController.popoverPresentationController?.sourceRect = sourceView?.bounds ?? view.bounds
-        }
+        // UIKit presents an activity sheet as a popover in any regular-width scene, and a popover
+        // without a source view or bar button item is a hard exception. That is no longer an
+        // iPad-only situation: an iPhone app gets regular width when it is mirrored, resized on
+        // iPad, or on a Duo inner display. Setting the anchor is harmless in compact width.
+        shareActivityController.popoverPresentationController?.sourceView = sourceView ?? view
+        shareActivityController.popoverPresentationController?.sourceRect = sourceView?.bounds ?? view.bounds
         present(shareActivityController, animated: true, completion: nil)
         return true
     }

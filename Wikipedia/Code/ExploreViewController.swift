@@ -139,11 +139,11 @@ class ExploreViewController: ColumnarCollectionViewController, ExploreCardViewCo
             guard let self else { return }
 
 
+            // Any scene can change horizontal size class now, not just iPad ones, so the
+            // navigation bar is rebuilt whenever this one does.
             if #available(iOS 18, *) {
-                if UIDevice.current.userInterfaceIdiom == .pad {
-                    if previousTraitCollection.horizontalSizeClass != self.traitCollection.horizontalSizeClass {
-                        self.configureNavigationBar()
-                    }
+                if previousTraitCollection.horizontalSizeClass != self.traitCollection.horizontalSizeClass {
+                    self.configureNavigationBar()
                 }
             }
         }

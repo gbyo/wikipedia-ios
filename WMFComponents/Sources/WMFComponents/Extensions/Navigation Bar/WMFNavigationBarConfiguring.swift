@@ -385,8 +385,11 @@ public extension WMFNavigationBarConfiguring where Self: UIViewController {
         
         // No need to add custom title if floating tab bar title is displaying nearby.
         
+        // Genuinely iPad-specific: the floating tab bar introduced in iOS 18 exists only on the
+        // iPad idiom, and it already shows the title. Read from this view controller's traits
+        // rather than `UITraitCollection.current`, which is whatever UIKit last made current.
         if #available(iOS 18, *) {
-            if UIDevice.current.userInterfaceIdiom == .pad && UITraitCollection.current.horizontalSizeClass == .regular {
+            if UIDevice.current.userInterfaceIdiom == .pad && traitCollection.horizontalSizeClass == .regular {
                 removeCustomLeadingLargeTitleLabel()
                 return
             }
@@ -404,7 +407,9 @@ public extension WMFNavigationBarConfiguring where Self: UIViewController {
         
         var leadingPadding = CGFloat(16)
         if #available(iOS 26, *) {
-            if UIDevice.current.userInterfaceIdiom == .pad && UITraitCollection.current.horizontalSizeClass == .compact {
+            // Also genuinely iPad-specific: these are the iPad windowing controls, which no other
+            // idiom draws over the navigation bar.
+            if UIDevice.current.userInterfaceIdiom == .pad && traitCollection.horizontalSizeClass == .compact {
                 // Add a little more for window close/minimize/expand buttons
                 leadingPadding = CGFloat(80)
             }

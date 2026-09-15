@@ -266,11 +266,12 @@ class SavedViewController: ThemeableViewController, WMFNavigationBarConfiguring,
             guard let self else { return }
 
 
+            // Any scene can change horizontal size class now — resized windows and the Duo
+            // inner/outer transition do it on iPhone too — and the navigation bar has to be
+            // rebuilt when it does.
             if #available(iOS 18, *) {
-                if UIDevice.current.userInterfaceIdiom == .pad {
-                    if previousTraitCollection.horizontalSizeClass != self.traitCollection.horizontalSizeClass {
-                        self.configureNavigationBar()
-                    }
+                if previousTraitCollection.horizontalSizeClass != self.traitCollection.horizontalSizeClass {
+                    self.configureNavigationBar()
                 }
             }
         }
